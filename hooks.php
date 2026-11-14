@@ -41,7 +41,7 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
         $data['capabilities'] = self::RESPONDERS;
         return true;
     }
-    public function hasCapability(&$data, $opts = null) {
+    public function hasCapability(&$data, $opts) {
         $capability = is_array($opts) && isset($opts['capability']) ? $opts['capability'] : null;
         if ($capability === null && isset($data['capability'])) { $capability = $data['capability']; }
         $data['has_capability'] = in_array($capability, self::RESPONDERS, true);
@@ -63,9 +63,13 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
         if (!isset($data['type']) || !is_string($data['type'])) { $data['error'] = 'RELATED_TO_FIELDS requires data[type]'; return null; }
         if ($data['type'] !== 'pay_grade') { return null; }
         if (!isset($data['fields']) || !is_array($data['fields'])) { $data['fields'] = array(); }
+        // Pay grade fields come from CodeMaster (code, name, description, usage_instructions)
+        // plus salary band fields from this module
         $data['fields'] = array_merge($data['fields'], array(
-            'gradeCode' => _('Grade Code'),
-            'gradeName' => _('Grade Name'),
+            'code' => _('Grade Code'),
+            'name' => _('Grade Name'),
+            'description' => _('Description'),
+            'usage_instructions' => _('Usage Instructions'),
             'minSalary' => _('Min Salary'),
             'maxSalary' => _('Max Salary'),
             'payFrequency' => _('Pay Frequency'),
@@ -75,14 +79,26 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
     public function PAYGRADE_RESOLVE(&$data, $opts = null) {
         if (!isset($data['grade_id']) || !is_numeric($data['grade_id'])) { $data['error'] = 'PAYGRADE_RESOLVE requires data[grade_id]'; return null; }
         if (!isset($data['dto']) || !$data['dto'] instanceof RelatedRecordDto) { $data['error'] = 'PAYGRADE_RESOLVE requires data[dto] as RelatedRecordDto'; return null; }
+        // Resolve grade code through CodeMaster first
+        $codePayload = array(
+            'code_type' => 'hrm.pay_grade',
+            'code_value' => (string) $data['grade_id'],
+            'dto' => new RelatedRecordDto('code_master', '0', 'code_master', '0', null),
+        );
+        if (function_exists('hook_invoke_all')) {
+            hook_invoke_all('ksf_FA_CodeMaster', 'CODEMASTER_RESOLVE', $codePayload);
+        }
+        $codeResult = $codePayload['result'] ?? null;
         $service = new \Ksfraser\FrontAccounting\HRM\PayGrades\Service\PayGradeService();
-        $data['result'] = $service->resolveById((int) $data['grade_id'], $data['dto']);
+        $data['result'] = $service->resolveByGradeCode($data['grade_id'], $codeResult, $data['dto']);
         return null;
     }
     public function PAYGRADE_FIELDS(&$data, $opts = null) {
         $data['fields'] = array(
-            'gradeCode' => _('Grade Code'),
-            'gradeName' => _('Grade Name'),
+            'code' => _('Grade Code'),
+            'name' => _('Grade Name'),
+            'description' => _('Description'),
+            'usage_instructions' => _('Usage Instructions'),
             'minSalary' => _('Min Salary'),
             'maxSalary' => _('Max Salary'),
             'payFrequency' => _('Pay Frequency'),

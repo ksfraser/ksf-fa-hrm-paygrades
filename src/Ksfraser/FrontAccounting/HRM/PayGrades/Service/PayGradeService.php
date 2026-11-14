@@ -1,32 +1,88 @@
 <?php
 declare(strict_types=1);
 namespace Ksfraser\FrontAccounting\HRM\PayGrades\Service;
-use Ksfraser\FrontAccounting\HRM\PayGrades\DTO\PayGradeDTO;
 use Ksfraser\FrontAccounting\HRM\PayGrades\Repository\PayGradeRepository;
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
 final class PayGradeService {
     private $repo;
     public function __construct(?PayGradeRepository $repo = null) { $this->repo = $repo ?? new PayGradeRepository(); }
-    public function resolveById(int $id, ?RelatedRecordDto $dto = null): array {
-        $row = $this->repo->findById($id);
-        if ($row === null) {
-            return array('dto' => new RelatedRecordDto('pay_grade', '0', 'pay_grade', '0', null), 'fields' => $this->fieldMap(), 'labels' => $this->labelMap(), 'url' => '#', 'label' => _('Grade #') . (string) $id);
+    public function resolveByGradeCode(string $gradeCode, array $codeResult = null, ?RelatedRecordDto $dto = null): array {
+        // Get salary band data from this module's table
+        $band = $this->repo->findByCode($gradeCode);
+        // Build the display label from CodeMaster result if available
+        $label = $gradeCode;
+        $fields = array(
+            'code' => $gradeCode,
+            'name' => $gradeCode,
+            'description' => '',
+            'usage_instructions' => '',
+            'minSalary' => $band !== null ? (string) ($band['min_salary'] ?? '0') : '0',
+            'maxSalary' => $band !== null ? (string) ($band['max_salary'] ?? '0') : '0',
+            'payFrequency' => $band !== null ? (string) ($band['pay_frequency'] ?? 'Monthly') : 'Monthly',
+        );
+        $labels = array(
+            'code' => _('Grade Code'),
+            'name' => _('Grade Name'),
+            'description' => _('Description'),
+            'usage_instructions' => _('Usage Instructions'),
+            'minSalary' => _('Min Salary'),
+            'maxSalary' => _('Max Salary'),
+            'payFrequency' => _('Pay Frequency'),
+        );
+        // Override with CodeMaster data if available
+        if ($codeResult !== null && is_array($codeResult) && isset($codeResult['fields'])) {
+            $cf = $codeResult['fields'];
+            $fields['name'] = $cf['name'] ?? $fields['name'];
+            $fields['description'] = $cf['description'] ?? $fields['description'];
+            $fields['usage_instructions'] = $cf['usage_instructions'] ?? $fields['usage_instructions'];
+            $label = $cf['name'] ?? $label;
         }
-        $g = PayGradeDTO::fromArray($row);
-        $dto = $dto ?? new RelatedRecordDto('pay_grade', (string) $g->id, 'pay_grade', (string) $g->id, null);
-        return array('dto' => $dto, 'fields' => array('gradeCode' => $g->gradeCode, 'gradeName' => $g->gradeName, 'minSalary' => $g->minSalary, 'maxSalary' => $g->maxSalary, 'payFrequency' => $g->payFrequency), 'labels' => $this->labelMap(), 'url' => '/modules/ksf_FA_HRM_PayGrades/pages/pay_grade_form.php?action=edit&grade_id=' . $g->id, 'label' => $g->getDisplayLabel());
+        $dto = $dto ?? new RelatedRecordDto('pay_grade', $gradeCode, 'pay_grade', $gradeCode, null);
+        return array(
+            'dto'    => $dto,
+            'fields' => $fields,
+            'labels' => $labels,
+            'url'    => '/modules/ksf_FA_HRM_PayGrades/pages/pay_grade_form.php?action=edit&grade_code=' . urlencode($gradeCode),
+            'label'  => $label,
+            'salaryBand' => $band,
+        );
+    }
+    public function resolveById(int $id, ?RelatedRecordDto $dto = null): array {
+        // Backward compatibility: resolve by internal id from salary band table
+        $band = $this->repo->findById($id);
+        if ($band === null) {
+            return array('dto' => new RelatedRecordDto('pay_grade', '0', 'pay_grade', '0', null), 'fields' => $this->fieldMap(), 'labels' => $this->labelMap(), 'url' => '#', 'label' => _('Grade not found'));
+        }
+        return $this->resolveByGradeCode((string) ($band['grade_code'] ?? ''), null, $dto);
     }
     public function listAll(): array {
-        $rows = $this->repo->findAll();
+        $bands = $this->repo->findAll();
         $results = array();
-        foreach ($rows as $row) {
-            $g = PayGradeDTO::fromArray($row);
-            $results[] = array('id' => $g->id, 'dto' => new RelatedRecordDto('pay_grade', (string) $g->id, 'pay_grade', (string) $g->id, null), 'fields' => array('gradeCode' => $g->gradeCode, 'gradeName' => $g->gradeName, 'minSalary' => $g->minSalary, 'maxSalary' => $g->maxSalary, 'payFrequency' => $g->payFrequency), 'labels' => $this->labelMap(), 'url' => '/modules/ksf_FA_HRM_PayGrades/pages/pay_grade_form.php?action=edit&grade_id=' . $g->id, 'label' => $g->getDisplayLabel());
+        foreach ($bands as $band) {
+            $gradeCode = (string) ($band['grade_code'] ?? '');
+            $resolved = $this->resolveByGradeCode($gradeCode, null);
+            $results[] = array(
+                'id'    => (int) ($band['id'] ?? 0),
+                'dto'   => $resolved['dto'],
+                'fields' => $resolved['fields'],
+                'labels' => $resolved['labels'],
+                'url'    => $resolved['url'],
+                'label'  => $resolved['label'],
+                'salaryBand' => $band,
+            );
         }
         return $results;
     }
     public function fieldMap(): array { return $this->labelMap(); }
     public function labelMap(): array {
-        return array('gradeCode' => _('Grade Code'), 'gradeName' => _('Grade Name'), 'minSalary' => _('Min Salary'), 'maxSalary' => _('Max Salary'), 'payFrequency' => _('Pay Frequency'));
+        return array(
+            'code' => _('Grade Code'),
+            'name' => _('Grade Name'),
+            'description' => _('Description'),
+            'usage_instructions' => _('Usage Instructions'),
+            'minSalary' => _('Min Salary'),
+            'maxSalary' => _('Max Salary'),
+            'payFrequency' => _('Pay Frequency'),
+        );
     }
 }
