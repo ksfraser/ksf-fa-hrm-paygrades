@@ -1,8 +1,14 @@
 <?php
 declare(strict_types=1);
 namespace Ksfraser\FrontAccounting\HRM\PayGrades\Repository;
+/**
+ * @BABOK Related: BR-PG-001
+ */
 final class PayGradeRepository {
     private string $table = 'hrm_pay_grades';
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function findAll(): array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return array(); }
         $sql = "SELECT * FROM " . TB_PREF . $this->table . " ORDER BY grade_code ASC";
@@ -12,6 +18,9 @@ final class PayGradeRepository {
         while (($row = db_fetch_assoc($result)) !== false && $row !== null) { $rows[] = $row; }
         return $rows;
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function findById(int $id): ?array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return null; }
         $sql = "SELECT * FROM " . TB_PREF . $this->table . " WHERE id = " . (int) $id;
@@ -20,6 +29,9 @@ final class PayGradeRepository {
         $row = db_fetch_assoc($result);
         return $row === false ? null : $row;
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function findByCode(string $code): ?array {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return null; }
         $sql = "SELECT * FROM " . TB_PREF . $this->table . " WHERE grade_code = " . $this->escape($code);
@@ -28,6 +40,9 @@ final class PayGradeRepository {
         $row = db_fetch_assoc($result);
         return $row === false ? null : $row;
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function save(array $data): int {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return 0; }
         $sql = "INSERT INTO " . TB_PREF . $this->table . " (
@@ -42,6 +57,9 @@ final class PayGradeRepository {
         db_query($sql, 'Could not save pay grade');
         return db_insert_id();
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function update(int $id, array $data): void {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return; }
         $sets = [];
@@ -52,6 +70,9 @@ final class PayGradeRepository {
         $sql = "UPDATE " . TB_PREF . $this->table . " SET " . implode(', ', $sets) . " WHERE id = " . (int) $id;
         db_query($sql, 'Could not update pay grade');
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function delete(int $id): void {
         if (!function_exists('db_query') || !defined('TB_PREF')) { return; }
         $sql = "DELETE FROM " . TB_PREF . $this->table . " WHERE id = " . (int) $id;

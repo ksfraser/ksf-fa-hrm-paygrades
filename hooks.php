@@ -12,18 +12,33 @@ if (!defined('SA_PAYGRADE_VIEW')) {
     define('SA_PAYGRADE_VIEW', SS_ksf_FA_HRM_PayGrades | 1);
     define('SA_PAYGRADE_MANAGE', SS_ksf_FA_HRM_PayGrades | 2);
 }
+/**
+ * @BABOK Related: BR-PG-001
+ */
 class hooks_ksf_FA_HRM_PayGrades extends hooks {
     const RESPONDERS = array('RELATED_TO_FIELDS', 'PAYGRADE_RESOLVE', 'PAYGRADE_FIELDS');
     var $module_name = 'ksf_FA_HRM_PayGrades';
     var $version = '1.0.0';
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     function install_tabs($app) { }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     function install_options($app) { }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     function install_access() {
         $security_sections[SS_ksf_FA_HRM_PayGrades] = _("Pay Grade Management");
         $security_areas['SA_PAYGRADE_VIEW'] = array(SA_PAYGRADE_VIEW, _("View pay grades"));
         $security_areas['SA_PAYGRADE_MANAGE'] = array(SA_PAYGRADE_MANAGE, _("Manage pay grades"));
         return array($security_areas, $security_sections);
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     function activate_extension($company, $check_only = true) {
         if ($check_only) { return true; }
         \Ksfraser\FrontAccounting\HRM\PayGrades\Utils\ComposerDependencies::ensure(__DIR__);
@@ -33,20 +48,32 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
     private function ensure_composer_dependencies() {
         \Ksfraser\FrontAccounting\HRM\PayGrades\Utils\ComposerDependencies::ensure(__DIR__);
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function getModuleConstants(&$data, $opts = null) {
         $data['constants'] = array('SS_ksf_FA_HRM_PayGrades' => SS_ksf_FA_HRM_PayGrades, 'SA_PAYGRADE_VIEW' => SA_PAYGRADE_VIEW, 'SA_PAYGRADE_MANAGE' => SA_PAYGRADE_MANAGE);
         return true;
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function getModuleCapabilities(&$data, $opts = null) {
         $data['capabilities'] = self::RESPONDERS;
         return true;
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function hasCapability(&$data, $opts) {
         $capability = is_array($opts) && isset($opts['capability']) ? $opts['capability'] : null;
         if ($capability === null && isset($data['capability'])) { $capability = $data['capability']; }
         $data['has_capability'] = in_array($capability, self::RESPONDERS, true);
         return $data['has_capability'];
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function respondToCapabilityRequest(&$data, $opts = null) {
         $request = is_array($opts) && isset($opts['request']) ? $opts['request'] : (isset($data['request']) ? $data['request'] : 'capabilities');
         $data['request'] = $request;
@@ -58,6 +85,9 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
             default: $data['error'] = 'Unknown request type: ' . $request; return null;
         }
     }
+    /**
+     * @BABOK Related: BR-PG-002
+     */
     public function RELATED_TO_FIELDS(&$data, $opts = null) {
         if (!isset($data['module']) || !is_string($data['module'])) { $data['error'] = 'RELATED_TO_FIELDS requires data[module]'; return null; }
         if (!isset($data['type']) || !is_string($data['type'])) { $data['error'] = 'RELATED_TO_FIELDS requires data[type]'; return null; }
@@ -76,6 +106,11 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
         ));
         return null;
     }
+    /**
+     * @BABOK Related: BR-PG-001
+     * @BABOK Related: BR-PG-002
+     * @BABOK Related: BR-PG-003
+     */
     public function PAYGRADE_RESOLVE(&$data, $opts = null) {
         if (!isset($data['grade_id']) || !is_numeric($data['grade_id'])) { $data['error'] = 'PAYGRADE_RESOLVE requires data[grade_id]'; return null; }
         if (!isset($data['dto']) || !$data['dto'] instanceof RelatedRecordDto) { $data['error'] = 'PAYGRADE_RESOLVE requires data[dto] as RelatedRecordDto'; return null; }
@@ -93,6 +128,9 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
         $data['result'] = $service->resolveByGradeCode($data['grade_id'], $codeResult, $data['dto']);
         return null;
     }
+    /**
+     * @BABOK Related: BR-PG-002
+     */
     public function PAYGRADE_FIELDS(&$data, $opts = null) {
         $data['fields'] = array(
             'code' => _('Grade Code'),

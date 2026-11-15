@@ -3,9 +3,22 @@ declare(strict_types=1);
 namespace Ksfraser\FrontAccounting\HRM\PayGrades\Service;
 use Ksfraser\FrontAccounting\HRM\PayGrades\Repository\PayGradeRepository;
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
+/**
+ * @BABOK Related: BR-PG-001
+ * @BABOK Related: BR-PG-002
+ * @BABOK Related: BR-PG-003
+ */
 final class PayGradeService {
     private $repo;
+    /**
+     * @BABOK Related: BR-PG-001
+     */
     public function __construct(?PayGradeRepository $repo = null) { $this->repo = $repo ?? new PayGradeRepository(); }
+    /**
+     * @BABOK Related: BR-PG-001
+     * @BABOK Related: BR-PG-002
+     * @BABOK Related: BR-PG-003
+     */
     public function resolveByGradeCode(string $gradeCode, array $codeResult = null, ?RelatedRecordDto $dto = null): array {
         // Get salary band data from this module's table
         $band = $this->repo->findByCode($gradeCode);
@@ -47,6 +60,9 @@ final class PayGradeService {
             'salaryBand' => $band,
         );
     }
+    /**
+     * @BABOK Related: BR-PG-002
+     */
     public function resolveById(int $id, ?RelatedRecordDto $dto = null): array {
         // Backward compatibility: resolve by internal id from salary band table
         $band = $this->repo->findById($id);
@@ -55,6 +71,9 @@ final class PayGradeService {
         }
         return $this->resolveByGradeCode((string) ($band['grade_code'] ?? ''), null, $dto);
     }
+    /**
+     * @BABOK Related: BR-PG-002
+     */
     public function listAll(): array {
         $bands = $this->repo->findAll();
         $results = array();
@@ -73,7 +92,13 @@ final class PayGradeService {
         }
         return $results;
     }
+    /**
+     * @BABOK Related: BR-PG-002
+     */
     public function fieldMap(): array { return $this->labelMap(); }
+    /**
+     * @BABOK Related: BR-PG-002
+     */
     public function labelMap(): array {
         return array(
             'code' => _('Grade Code'),
