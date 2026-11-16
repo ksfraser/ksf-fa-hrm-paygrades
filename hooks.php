@@ -144,3 +144,17 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
         return null;
     }
 }
+
+/**
+ * hrm_register_tabs - allows other modules to register their tabs with CRM.
+ *
+ * @param array &$data Modified by reference; 'tabs' array is appended to.
+ */
+function hrm_register_tabs(&$data)
+{
+    if (!isset($data['tabs']) || !is_array($data['tabs'])) {
+        $data['tabs'] = [];
+    }
+    // Pay Grades module registers its tab here
+    // This is a placeholder - actual tab registration happens via CrmAppShell
+}
