@@ -7,10 +7,12 @@ if (file_exists($autoload_path)) { require_once $autoload_path; }
 require_once __DIR__ . '/includes/common.inc';
 require_once __DIR__ . '/includes/events.inc';
 use ksfraser\RelatedTo\DTO\RelatedRecordDto;
-define('SS_ksf_FA_HRM_PayGrades', 164 << 8);
-if (!defined('SA_PAYGRADE_VIEW')) {
-    define('SA_PAYGRADE_VIEW', SS_ksf_FA_HRM_PayGrades | 1);
-    define('SA_PAYGRADE_MANAGE', SS_ksf_FA_HRM_PayGrades | 2);
+if (!defined('SS_KSF_HRM')) {
+    define('SS_KSF_HRM', 117 << 8);
+}
+if (!defined('SA_KSF_HRM_PAYGRADE_VIEW')) {
+    define('SA_KSF_HRM_PAYGRADE_VIEW', SS_KSF_HRM | 23);
+    define('SA_KSF_HRM_PAYGRADE_MANAGE', SS_KSF_HRM | 24);
 }
 /**
  * @BABOK Related: BR-PG-001
@@ -31,9 +33,9 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
      * @BABOK Related: BR-PG-001
      */
     function install_access() {
-        $security_sections[SS_ksf_FA_HRM_PayGrades] = _("Pay Grade Management");
-        $security_areas['SA_PAYGRADE_VIEW'] = array(SA_PAYGRADE_VIEW, _("View pay grades"));
-        $security_areas['SA_PAYGRADE_MANAGE'] = array(SA_PAYGRADE_MANAGE, _("Manage pay grades"));
+        $security_sections[SS_KSF_HRM] = _("Pay Grade Management");
+        $security_areas['SA_KSF_HRM_PAYGRADE_VIEW'] = array(SA_KSF_HRM_PAYGRADE_VIEW, _("View pay grades"));
+        $security_areas['SA_KSF_HRM_PAYGRADE_MANAGE'] = array(SA_KSF_HRM_PAYGRADE_MANAGE, _("Manage pay grades"));
         return array($security_areas, $security_sections);
     }
     /**
@@ -52,7 +54,7 @@ class hooks_ksf_FA_HRM_PayGrades extends hooks {
      * @BABOK Related: BR-PG-001
      */
     public function getModuleConstants(&$data, $opts = null) {
-        $data['constants'] = array('SS_ksf_FA_HRM_PayGrades' => SS_ksf_FA_HRM_PayGrades, 'SA_PAYGRADE_VIEW' => SA_PAYGRADE_VIEW, 'SA_PAYGRADE_MANAGE' => SA_PAYGRADE_MANAGE);
+        $data['constants'] = array('SS_KSF_HRM' => SS_KSF_HRM, 'SA_KSF_HRM_PAYGRADE_VIEW' => SA_KSF_HRM_PAYGRADE_VIEW, 'SA_KSF_HRM_PAYGRADE_MANAGE' => SA_KSF_HRM_PAYGRADE_MANAGE);
         return true;
     }
     /**
